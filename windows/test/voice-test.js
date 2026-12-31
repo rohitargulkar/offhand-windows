@@ -1,6 +1,7 @@
 // Offhand's own voice, without a sound: the program writes files instead (voice.cs --file), and the ears and Claude are stand-ins.   node windows/test/voice-test.js [PART...]
 // The parts are words, reading, hearing, ears, sound and window.
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), { Voice, forSpeech, command } = require('../voice.js'), { Ears } = require('../ears.js'), { Meant } = require('../meant.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + String(what).replace(/\n/g, ' / ').slice(-500))); } }, sleep = ms => new Promise(r => setTimeout(r, ms));
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-voice-')), parts = process.argv.slice(2), part = n => !parts.length || parts.includes(n), low = s => s.toLowerCase();

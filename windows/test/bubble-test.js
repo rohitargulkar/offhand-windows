@@ -2,6 +2,7 @@
 // The states are drawn into files. Then the real button runs with a window that is never shown (--unseen), beside the real offhand.js with the stand-ins for
 // Claude's program and the ears out of launcher-test.js. Its clicks are made up inside of it: your mouse, your keyboard and your microphone aren't used.
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process');
 
 if (process.argv.includes('--button')) { // ---- between offhand.js and the button: writes down what they say to each other, and passes on the clicks of the test
@@ -63,6 +64,7 @@ if (process.argv.includes('--button')) { // ---- between offhand.js and the butt
 
   
   await click('hand'); f = await facts(); check('a click on the hand opens the field', f.open && f.there.includes('box') && f.there.includes('send') && f.hits.includes('box'), f); check('and the tools hold still meanwhile', fs.readFileSync(path.join(run(), 'typing'), 'utf8') === String(pid())); await test({ test: 'write', text: 'hello from the field' }); await click('send'); check('what you type is a task like any other', await until(() => /\u203A hello from the field[\s\S]*I heard: hello from the field[\s\S]*Done/.test(c.out)), c.out); f = await facts(); check('the field is closed then', !f.open && !fs.existsSync(path.join(run(), 'typing')), f); check('the answer is in the bubble', await until(() => /I heard: hello from the field/.test(shown().title)), shown());
+  await click('hand'); await test({ test: 'write', text: 'a word' }); await test({ test: 'altf4' }); f = await facts(); check('Alt+F4 in the field closes the field, and the hand stays', f && !f.open && f.text === 'a word' && f.there.includes('hand'), f); await test({ test: 'write', text: '' }); await click('hand'); await click('hand');
   await click('hand'); await test({ test: 'write', text: 'not yet' }); await test({ test: 'esc' }); f = await facts(); check('Esc closes the field, and what you wrote is kept', !f.open && f.text === 'not yet', f); await test({ test: 'write', text: '' });
   c.out = ''; c.type('take your time'); await until(() => shown().busy); await sleep(700); f = await facts(); check('while it works, the wheel turns', f.turns && f.there.join() === 'hand', f);
   await click('hand'); f = await facts(); check('and the field has Stop', f.hits.includes('stop'), f); let t = Date.now(); await click('stop'); check('Stop stops it: ' + (Date.now() - t) + ' ms', await until(() => /Stopped: you clicked Stop/.test(c.out), 1500) && Date.now() - t < 1000, c.out); check('and the bubble says so', await until(() => shown().title === 'Task stopped' && shown().detail === 'You clicked Stop' && !shown().busy, 1000), shown());

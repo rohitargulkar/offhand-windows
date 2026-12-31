@@ -1,5 +1,6 @@
 // node windows/test/tabs-test.js    Closing tabs: does it say what really happened? In a made-up browser on a desktop that nobody sees (tabs.cs), and then what Claude hears about it. About 40 seconds.
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process'); const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-tabs-')).replace(/\\/g, '/'), { load } = require('../server.js'); let ok = 0, bad = 0;
 const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + '\n        ' + (typeof what === 'string' ? what : JSON.stringify(what))); } };
 const exe = require('../compile.js').helper(process.env.OFFHAND_STATE, path.join(__dirname, 'tabs.cs')), unit = spawnSync(exe, [D], { encoding: 'utf8', windowsHide: true, timeout: 60000 }), count = re => (unit.stdout.match(re) || []).length; process.stdout.write(unit.stdout.replace(/\r/g, '')); ok += count(/^ok /gm); bad += count(/^FAIL/gm); if (!count(/^ok /gm)) check('the checks run', false, unit.stderr || String(unit.status));

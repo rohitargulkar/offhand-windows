@@ -358,7 +358,7 @@ static class App {
     if (a.Contains("--field")) hand.Field(); Dispatcher.Run(); return 0;
   }
   // Where Node and offhand.js are. It is read each time, because install.ps1 may have written it anew after the folder has moved
-  static void Where() { var where = Read(At("app")).Split('\n'); if (where.Length > 1) { node = where[0].Trim(); js = where[1].Trim(); } else node = js = ""; }
+  static void Where() { var where = Read(At("app")).Split('\n'); if (where.Length > 1) { node = where[0].Trim(); js = where[1].Trim(); } else node = js = ""; if (Environment.GetEnvironmentVariable("OFFHAND_DEFAULTS") == null) Remote.Defaults = js == "" ? "" : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(js), "defaults.json"); }
   // What you have typed and clicked while the old one was still there, up to its very end. From there on, it is sent like everything else, only with new numbers
   static void Last(string text, string field) {
     Dict d; try { d = json.Deserialize<Dict>(Read(At("again-last"))); } catch (Exception) { d = null; } Delete(At("again-last")); if (d == null) return; object o; var all = d.TryGetValue("waiting", out o) && o is System.Collections.IEnumerable ? ((System.Collections.IEnumerable)o).Cast<object>().Select(x => x.ToString()).ToList() : new List<string>();

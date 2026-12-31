@@ -1,8 +1,9 @@
 // Is Offhand's thinking part the same here as on the Mac? Runs its checks in plain Node, on any computer:  node windows/brain-test.js [PART...]
 // The checks are those of test/mcp-smoke.sh. They work on a pretend computer: nothing is clicked, typed, opened or looked at.
 'use strict';
+require('./test/values.js');
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const ROOT = path.join(__dirname, '..'), EXPECTED = 489;
+const ROOT = path.join(__dirname, '..'), EXPECTED = 492;
 const PARTS = ['actions', 'stops', 'speaking', 'safety', 'names', 'own_words', 'sharing', 'words', 'elements', 'settle', 'unseen', 'done', 'place', 'steps', 'questions', 'asking', 'review', 'reading', 'keep_watch'];
 const NEEDS_NAMES = ['reading', 'keep_watch'];   // these parts expect the helper that knows the names of buttons
 const text = file => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');

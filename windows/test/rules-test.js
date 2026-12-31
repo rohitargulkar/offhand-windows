@@ -1,5 +1,6 @@
 // The Windows half with a pretend computer: nothing is clicked, typed or opened.   node windows/test/rules-test.js
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { load } = require('../server.js'), { translate, toTheAI } = require('../words.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + String(what).replace(/\n/g, ' / ').slice(0, 400))); } };
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-rules-')).replace(/\\/g, '/'); process.on('exit', () => fs.rmSync(D, { recursive: true, force: true }));
@@ -81,10 +82,10 @@ p = pc('Settings', { at: { chain: [{ role: 'AXSwitch', name: 'Real-time protecti
 p = pc('Notepad', { list: [{ role: 'AXButton', name: 'Bold', x: 300, y: 50, enabled: true }] }); r = p.call('click_element', { name: 'Bold' }); check('a button by its name', p.did[0] === 'find Bold' && p.did.includes('left down 300,50') && /^Done/.test(r), p.did + ' ' + r);
 
 // ---- the instant click. The watching itself is in click-when-test.js
-const GAME = { at: { chain: [{ role: 'AXButton', name: 'Game' }], window: 'Human Benchmark', words: '' } }, GO = { x: 640, y: 400, target: 'start of the reaction test', colour: 'green' };
-function instant(more, args) { const p = pc('Google Chrome', Object.assign({}, GAME, more)); p.said = p.call('click_when', Object.assign({}, GO, args)); p.downs = p.did.filter(d => /down/.test(d)).length; p.waits = p.watched.filter(q => q.colour); return p; }
+const FIELD_ = { at: { chain: [{ role: 'AXButton', name: 'Field' }], window: 'A page', words: '' } }, GO = { x: 640, y: 400, target: 'the green Start button', colour: 'green' };
+function instant(more, args) { const p = pc('Google Chrome', Object.assign({}, FIELD_, more)); p.said = p.call('click_when', Object.assign({}, GO, args)); p.downs = p.did.filter(d => /down/.test(d)).length; p.waits = p.watched.filter(q => q.colour); return p; }
 check('so is click_targets', tools.some(t => t.name === 'click_targets' && t.inputSchema.required.join() === 'x,y,target,times') && /`click_targets` clicks things that look alike/.test(prompt));
-r = require('../offhand.js').describe('mcp__mac__click_targets', { x: 1, y: 2, target: 'aim target', times: 30 }); check('and this is what you see of it', r === '\u26A1 click each "aim target", up to 30 times', r);
+r = require('../offhand.js').describe('mcp__mac__click_targets', { x: 1, y: 2, target: 'box in each row', times: 30 }); check('and this is what you see of it', r === '\u26A1 click each "box in each row", up to 30 times', r);
 check('the instant click is offered, and the instructions name it', tools.some(t => t.name === 'click_when' && t.inputSchema.required.join() === 'x,y,target,colour') && /`click_when` clicks a place the moment it gets a colour/.test(prompt));
 p = instant(); check('it clicks once it is green', p.did.join(' ') === 'move 960,600 left down 960,600 left up 960,600' && /^Done: clicked\s+the moment it was green/.test(p.said), p.did + ' ' + p.said);
 { const q = p.waits[0]; check('one question to the helper, with all that can end it', p.waits.length === 1 && q.x === 960 && q.y === 600 && q.ms > 55000 && q.ms <= 60000 && q.pid === 42 && q.share === true && /\/STOP$/.test(q.stop) && /\/asked$/.test(q.asked) && q.size > 0, JSON.stringify(p.waits)); }
@@ -100,7 +101,7 @@ for (const name of ['Buy now', 'Delete', 'Send', 'Allow']) { p = instant({ at: {
 p = instant({ watch: () => ({ error: 'no answer' }) }); check('without the helper, it says what to do instead', !p.downs && /^ERROR The screen can't be watched.*Use wait and click/.test(p.said), p.said);
 p = instant({}, { colour: 'magenta' }); check('a colour that it doesn\'t know', !p.did.length && /colour has to be one of/.test(p.said), p.said);
 p = instant({ env: { OFFHAND_DRY_RUN: '1' } }); check('a dry run only writes it down', !p.did.length && !p.waits.length && /^Done: click at \(640, 400\) when it is green/.test(p.said), p.did + ' ' + p.said);
-r = require('../offhand.js').describe('mcp__mac__click_when', Object.assign({ times: 5 }, GO)); check('what you see in the window', r === '\u26A1 click "start of the reaction test" the moment it is green, 5 times', r);
+r = require('../offhand.js').describe('mcp__mac__click_when', Object.assign({ times: 5 }, GO)); check('what you see in the window', r === '\u26A1 click "the green Start button" the moment it is green, 5 times', r);
 
 // ---- found with everyday tasks
 { const LEFT = 'System | Bluetooth & devices | Network & internet | Personalization | Apps | Accounts | Time & language | Gaming | Accessibility | Privacy & security | Windows Update | ', at = (name, words, app, role) => { const p = pc(app || 'Settings', { asked: 'do it', window: { title: app || 'Settings' }, at: { chain: [{ role: role || 'AXSwitch', name }], window: app || 'Settings', words } }); p.said = p.call('click', { x: 100, y: 100, target: name }); return p; };

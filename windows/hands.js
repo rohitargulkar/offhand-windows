@@ -27,7 +27,7 @@ var size0 = null;
 screen = function () { if (!size0) { var r = said({ do: 'screen' }); size0 = { w: r.w, h: r.h }; } return size0; };
 mousePos = function () { var r = said({ do: 'state' }); return { x: r.x, y: r.y }; };
 // p: where you have pushed the pointer, without the movements of the AI. real: where it is. If it really is in the corner, that was you: the AI never goes there (offCorner()). In a
-// target game, with many movements a second, the sum of yours alone isn't certain, and the corner went unnoticed.
+// long row of clicks, with many movements a second, the sum of yours alone isn't certain, and the corner went unnoticed.
 inCorner = function (p, real) { return [p, real].some(function (q) { return !!q && q.x >= 0 && q.y >= 0 && q.x <= 2 && q.y <= 2; }); };
 idleFor = function () { return said({ do: 'state' }).idle; };
 lastInput = function () { return Date.now() - 1000 * idleFor(); };
@@ -176,7 +176,7 @@ var alwaysForAny = alwaysFor; alwaysFor = function (r) { return r.kind !== 'run'
 
 // ---------------------------------------------------------------- questions: always in Offhand's own window
 dialog = function (question, always, careful, own) {
-  holdStill(); asked++; agreed = null; remove(yesFile()); question = WIN.toTheAI(question); log('ASK ' + question);
+  holdStill(); asked++; agreed = null; remove(yesFile()); question = question.split(/(\u201C[^\u201D]*\u201D)/).map(function (s, i) { return i % 2 ? s : WIN.toTheAI(s); }).join(''); log('ASK ' + question); // what is in quotes is a name or a command, and stays as it is: "cmd /c" isn't "ctrl /c"
   if (CFG.dryRun && CFG.autoAnswer) {
     log('ANSWER ' + CFG.autoAnswer); if (/^yes$/i.test(CFG.autoAnswer)) agreed = { text: question, until: Date.now() + AGREED_MS };
     return { auto: CFG.autoAnswer, buttonReturned: /^yes$/i.test(CFG.autoAnswer) ? 'Yes' : 'No', textReturned: '' };

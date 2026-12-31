@@ -1,0 +1,122 @@
+{
+ "files": [
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/encoder.int8.weights",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/encoder.int8.weights",
+   "size": 611491584,
+   "sha256": "f1cf4caab697aaa20988a590f8c85f9ad9f45858f5f80a5715e1aed758198523"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/encoder.int8.onnx",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/encoder.int8.onnx",
+   "size": 42573649,
+   "sha256": "8bc29bba33af21aabbfb181a1e256bf70af9e0865294653b6beb2623bb711e4c"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/decoder.int8.onnx",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/decoder.int8.onnx",
+   "size": 7257753,
+   "sha256": "a5e223392c90e75f8144cdb5eb95af7625db389e39edef2bd1a9c872b3298fe6"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/joiner.int8.onnx",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/joiner.int8.onnx",
+   "size": 1735860,
+   "sha256": "869f43f7d24595c55581ad3bf249a935fb8a71389fbdaa7504b9f46f93140f8a"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/tokens.txt",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/tokens.txt",
+   "size": 8952,
+   "sha256": "dc0b4584ab2e4ddbf888425c076c61b736e7356a015250db7d307e6f1a8188ff"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/ort.config",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/ort.config",
+   "size": 43,
+   "sha256": "50e7833bd35c72db4196a611dfa432ad0446a7c2fa06dbaa93b6d4ae2c864b14"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/bias.md",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/bias.md",
+   "size": 1008,
+   "sha256": "634920adfccd7897759e495166aef1561a04f3d13026afa4fa64fb4097edb9e0"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/explainability.md",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/explainability.md",
+   "size": 2428,
+   "sha256": "bd13ed3acf31895d29327ad9649cf1c27f45a0e0acaeb8faf8c1e12feba1a748"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/privacy.md",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/privacy.md",
+   "size": 4066,
+   "sha256": "10ec3440299669a2430cf5450732b3c2b04f7af2008350c231b335797fbec55c"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/safety.md",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/safety.md",
+   "size": 782,
+   "sha256": "6307181203b91a766440a7b8276d4d53893fb30c8058636ea2965c1756bf5e8c"
+  },
+  {
+   "to": "model/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/test_wavs/0.wav",
+   "from": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/test_wavs/0.wav",
+   "size": 237964,
+   "sha256": "5fceacff0315d49cb59fcc505bcecf1ed5f2f35c2897b1e65a59f30e5d922150"
+  },
+  {
+   "to": "silero_vad.onnx",
+   "from": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
+   "size": 643854,
+   "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+  }
+ ],
+ "packages": [
+  {
+   "to": "program/node_modules/sherpa-onnx-node",
+   "from": "https://registry.npmjs.org/sherpa-onnx-node/-/sherpa-onnx-node-2.0.4.tgz",
+   "size": 15399,
+   "integrity": "sha512-VAwp1vsgjFH7k9OyLiAldKujzEGW7fUqXxBLgYfxIA4nQoJL5sHbpuMA+xfT0bo6XIIlOMPQUMTHaVR96++BhA==",
+   "files": {
+    "README.md": "5706568eaac6a98ce8c7da76c5676086010b68254d0a0c307b742cb6357afb0b",
+    "addon-static-import.js": "5eb1b8b13b33735f95e80dcb9b5a40d9725f7d41394c1496ce61d1d087667c9c",
+    "addon.js": "acdca08e1f264626382ffa92cfea7c2bef565806de7b79890cb1c822b4566f15",
+    "audio-tagg.js": "4f38deacb6fd0dddc6adb717f54f515079a2bb8c7c077d45a4f59d7ed88664a5",
+    "forced-alignment.js": "e9a88a11d43ee87653ed773c902c043e0afd9ad65b5e1a288e627ef233dde351",
+    "keyword-spotter.js": "de79f3c50dba37be650e8f3688f56cd1a6c400f1074d9034ed99f82941e74439",
+    "non-streaming-asr.js": "ee754c7e78862aa49e6568012b39b9dec3fc2ed8bb2cb4092cb0dabefc427759",
+    "non-streaming-speaker-diarization.js": "ec2d8bae9365d6d1d6b43bb6ae31d641c7c7bce3cf31f1adb96cfed0d53b9233",
+    "non-streaming-speech-denoiser.js": "86b2562f53078f6bfa39895b77984e43556717de94cdf38b39cb9b4d0670ae52",
+    "non-streaming-tts.js": "0e59318cefbfaaf3d9247ee0b772595f2afcac039ffa79f91b2aa31bfc92e56f",
+    "offline-source-separation.js": "44a7ceff045b5031bb813513d7cec94e69afb47b47649fc448b5115f53f72d63",
+    "online-speech-denoiser.js": "40c060d62e8080e4d37fbc4bce37273afaadd42ad19ff3f6ce35c008755b7eef",
+    "package.json": "1a61325ab02e7495fdd8ae54c028e0f6f5880c3b8bfa35c07af75e29c262541a",
+    "punctuation.js": "723f7fd4920906418067ad5b63f1e5bdd12ccbce6f9af49c5dfc74e767bbaa2f",
+    "resampler.js": "49f0eeaed2d256ad442e56a74182b3848dd276b96351a1adf9ff9a0928162dae",
+    "sherpa-onnx.js": "9a1bbff769651e8bc564059bc9249ef380b9ab0389284c1599b4f353b1e19873",
+    "speaker-identification.js": "811ab1d07005c110593bbf3a3e17deeb6b1763b4f46f25c793554a41afa01aa2",
+    "spoken-language-identification.js": "d7faace010316d0eb200e5afbef9fe3a6d2a2dbeab317c7f23fa2e685cb65a26",
+    "streaming-asr.js": "e201af0cf90abbfdd6cb4336c2262d4d85142de09829f7f0f0efe546412d110a",
+    "types.js": "4fffa0120999147a75b4e15c1dc2e0e29f0b278a480db666a1c896ffa6b30674",
+    "vad.js": "516759499cfd4479f6feaf8dd81452d8189c4909ad402923dd983fba71496c38"
+   }
+  },
+  {
+   "to": "program/node_modules/sherpa-onnx-win-x64",
+   "from": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.4.tgz",
+   "size": 9321134,
+   "integrity": "sha512-Lf1A2KpglbuiGpGDZYmZmsCmo52VzpKJD/3UU2ZGbva1vx2SdrOy6regSTJEJ5+qLS+eyJTYZ6O78gwWNFPR3g==",
+   "files": {
+    "README.md": "33cc04186235622d194a4bfe157e50dfa5f99079ceed97d19ace4cb54067d2ed",
+    "index.js": "b6db53e997183ee97dd3f565ac0caea4d98f8f8d931c22ba91e0986700f760bc",
+    "onnxruntime.dll": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
+    "onnxruntime_providers_shared.dll": "551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d",
+    "package.json": "b778cd3e7a1ca850e8f2764e79b64ac682b7c126b29e1ffb4db22d533cfe9be0",
+    "sherpa-onnx-c-api.dll": "a04ecaa783110bb823e712e0b15f9c38382d793e40410ba9350929b6716c07ec",
+    "sherpa-onnx.node": "8501a425761496a0938d9cb53ee4f012dc69b1dfc4ea26c8fabac1dbf5d785fd"
+   }
+  }
+ ]
+}

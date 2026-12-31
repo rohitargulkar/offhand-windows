@@ -777,6 +777,9 @@ static class Names {
       }
       case "list": { var all = Found(pid, out title, out cut); if (title == "" && all.Count == 0 && Main(pid) == IntPtr.Zero) return Error("no window"); return new Dict { { "window", title }, { "items", all.Select(x => x.Value).ToList() }, { "cut", cut } }; }
       case "shown": return Shown(pid);
+      case "keys": {                                    // what can be pressed in the window in use, and with which key: "Alt+n". Only few programs say that. For also-risky.js
+        var all = Found(pid, out title, out cut); return new Dict { { "items", all.Select(x => { string key = ""; try { key = x.Key.GetCurrentPropertyValue(AutomationElement.AccessKeyProperty) as string ?? ""; } catch { } return new Dict { { "role", x.Value["role"] }, { "name", x.Value["name"] }, { "key", key } }; }).ToList() } };
+      }
       case "press": {                                   // is it still there, under this name? Then where to click. The mouse does it, as a person would
         double x = double.Parse(a[4]), y = double.Parse(a[5]);
         var same = Found(pid, out title, out cut).Where(k => (string)k.Value["role"] == a[2] && (string)k.Value["name"] == a[3]).OrderBy(k => Math.Abs((double)k.Value["x"] - x) + Math.Abs((double)k.Value["y"] - y)).FirstOrDefault();

@@ -1,6 +1,6 @@
 // click_targets: many things that look alike, one after another. Only on Windows. server.js puts this text behind click-when.js.
 // The AI shows one of them. Where the next one is, the helper finds out by itself (Learn and Find in helper.cs), and says what is there. Before each click, all is checked as
-// for click_when, and one thing more: it has to be the same kind of thing as the first one. In a game that is no button at all, so a button in an advertisement ends it.
+// for click_when, and one thing more: it has to be the same kind of thing as the first one. Where the first one is no button at all, a button that happens to look like it ends it.
 function clickAlike(p, area, times, most, safeAt) {
   var until = Date.now() + most * 1000, pid = frontPid(), clicks = 0, why = '', size = askedSize(), pointer = mousePos(), t0 = 0, looks = 0, checks = [], r = null;
   function askedSize() { try { return fs.statSync(CFG.askedFile).size; } catch (e) { return -1; } }
@@ -57,11 +57,11 @@ function clickAlike(p, area, times, most, safeAt) {
 
 TOOLS.push({
   name: 'click_targets',
-  description: 'Click things that look alike, one after another, as soon as each is there, without you: many times faster than one click after the other. For a target game (aim trainer), or many equal boxes to tick. ' +
-    'Look first, and click whatever starts the game. Then give x, y and target of one that is there now: it is clicked first, and all that look just like it are clicked after it. ' +
-    'area: where they come up (the field of the game, the list), in pixels of the screenshot; left out, the whole window. It ends after `times` clicks, or if no new one comes for 4 seconds. Not for anything that buys, sends or deletes.',
+  description: 'Click things that look alike, one after another, as soon as each is there, without you: many times faster than one click after the other. For work with many clicks in different places: many equal boxes to tick, or many entries with the same button. ' +
+    'Look first. Then give x, y and target of one that is there now: it is clicked first, and all that look just like it are clicked after it. ' +
+    'area: where they are (the list, the form), in pixels of the screenshot; left out, the whole window. It ends after `times` clicks, or if no new one comes for 4 seconds. Not for anything that buys, sends or deletes.',
   inputSchema: { type: 'object', properties: {
-    x: XY.x, y: XY.y, target: { type: 'string', description: 'what they are, in the words on the screen, such as "target of the game"' },
+    x: XY.x, y: XY.y, target: { type: 'string', description: 'what they are, in the words on the screen, such as "box in front of each name"' },
     times: { type: 'integer', minimum: 1, maximum: 100, description: 'how many in all' },
     area: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] },
     seconds: { type: 'number', description: 'how long in all, at most 60 (the usual)' }
@@ -80,7 +80,7 @@ TOOLS.push({
     if (!(p.x >= l && p.y >= t && p.x < r && p.y < b)) throw new Error('Nothing was clicked: x and y have to be inside of the area, and in the window in front.');
     function riskAt(q) {
       var k = clickRisk(q, target, 'left');
-      return k && !k.refuse ? { refuse: k.nameless ? 'Nothing was clicked: that says where it is, but not what it does. Say it in target, such as "target of the game".' : 'Nothing was clicked, because this may be hard to undo (' + k.what + '). Look first, and use click.' } : k;
+      return k && !k.refuse ? { refuse: k.nameless ? 'Nothing was clicked: that says where it is, but not what it does. Say it in target, such as "box in front of each name".' : 'Nothing was clicked, because this may be hard to undo (' + k.what + '). Look first, and use click.' } : k;
     }
     return act('click each \u201C' + short(target) + '\u201D from (' + a.x + ', ' + a.y + ') on, up to ' + times + ' times', function () {
       var d = clickAlike(p, [l, t, r - l, b - t], times, most, function (q) { return riskAt(q) ? 'what is there now may be hard to undo' : ''; });

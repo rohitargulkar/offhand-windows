@@ -1,5 +1,6 @@
 // Which sentences need no Claude, and what is done for them. With a made-up list of apps; nothing is opened, played or changed.   node windows/test/instant-test.js
 'use strict';
+require('./values.js');
 const { Instant } = require('../instant.js'); let ok = 0, bad = 0;
 const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + JSON.stringify(what))); } };
 const APPS = { notepad: 'Notepad', calculator: 'Calculator', spotify: 'Spotify', chrome: 'Google Chrome', 'google chrome': 'Google Chrome', word: 'Microsoft Word', settings: 'Settings', claude: 'Claude', 'file explorer': 'File Explorer', 'visual studio code': 'Visual Studio Code', discord: 'Discord' };

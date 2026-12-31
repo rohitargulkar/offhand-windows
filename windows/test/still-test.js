@@ -1,6 +1,7 @@
 // Waiting after a step (still.js), with a window that changes as real ones do, on a desktop that nobody sees: does it wait as long as something is coming, and is the picture for Claude always the last one?
 //   node windows/test/still-test.js      about 45 seconds. Nothing is looked at, moved or clicked
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process'), pipe = require('../pipe.js'), { helper } = require('../compile.js'), { load } = require('../server.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + String(what).replace(/\n/g, ' / ').slice(0, 400))); } };
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-still-')).replace(/\\/g, '/'), name = 'offhand-still-' + process.pid, child = spawn(helper(process.env.OFFHAND_STATE, path.join(__dirname, 'still.cs')), [name], { stdio: 'inherit', windowsHide: true }), raw = pipe.connect(name, 15000);

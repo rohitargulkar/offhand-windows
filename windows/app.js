@@ -63,15 +63,15 @@ class App {
   // ---- what is clicked and typed there. Each has a number, and the answer to that comes first: if this ends now, it is sent again, and otherwise never twice
   hears(m) {
     if (m.n) this.write(JSON.stringify({ app: 'got', n: m.n })); if (m.do === 'quit') { this.over = true; process.exit(0); } if (!this.o) return void this.early.push(m);
-    if (m.do !== 'mic') { this.bubble.clicked(m); if (m.do === 'off') this.keep(true); return; } const { there } = require('./ears.js');   // off is written down at once: a crash right after it must not switch it on again
-    if (there() || process.env.OFFHAND_EARS_JS) this.o.listen(true); else console.log('\u26A0\uFE0F  The speech program isn\'t there yet, see windows/README.md.');
+    if (m.do !== 'mic') { this.bubble.clicked(m); if (m.do === 'off') this.keep(true); return; }   // off is written down at once: a crash right after it must not switch it on again. The same below for on
+    if (require('./ears.js').there() || process.env.OFFHAND_EARS_JS) { this.o.listen(true); this.keep(true); } else console.log('\u26A0\uFE0F  ' + this.o.noEars);
   }
   // From bubble.js, instead of starting the hand: that is there already
   start(bubble, run, o) {
     this.bubble = bubble; this.run = run; this.o = o; bubble.on = true; bubble.o = o; bubble.send = p => { this.write(p); this.keep(); }; 
     // Have you switched the microphone while this was only starting? It is asked for as late as possible, right before offhand.js would begin to listen: then it isn't on for a single moment. From
     // here on, only the file "kept" knows that it is off
-    try { this.mic = fs.readFileSync(path.join(this.state, 'app-mic'), 'utf8').trim(); } catch (e) {} if (this.mic === 'off') { process.env.OFFHAND_LISTEN = '0'; this.keep(true); } this.write(JSON.stringify({ app: 'run', folder: run, mic: this.mic }));
+    try { this.mic = fs.readFileSync(path.join(this.state, 'app-mic'), 'utf8').trim(); } catch (e) {} if (this.mic === 'off') { process.env.OFFHAND_LISTEN = '0'; require('./settings.js').set(this.state, 'mic', 'off'); this.keep(true); } this.write(JSON.stringify({ app: 'run', folder: run, mic: this.mic }));
     bubble.last = ''; bubble.set({ mic: bubble.open.size > 0 });
     if (this.down) bubble.passing('problem', 'Offhand had stopped. It goes on now. If it was in the middle of a task, please look how far it got.', 15000);
     setImmediate(() => { this.early.splice(0).forEach(m => this.hears(m)); if (this.mic === 'on') this.hears({ do: 'mic' }); });

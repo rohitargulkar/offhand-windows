@@ -2,6 +2,7 @@
 // The window is drawn into files. Then the real Offhand.exe runs, first with windows that are never shown (--unseen), then on a desktop that nobody sees, beside the real offhand.js with the
 // stand-ins for Claude's program and the ears out of launcher-test.js. No icon near the clock, no made-up key, no shortcut outside of the folder of this test. About 3 minutes
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), W = path.join(__dirname, '..'), { entry, newest } = require('../app.js'), compile = require('../compile.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + (typeof what === 'string' ? what : JSON.stringify(what)).replace(/\n/g, ' / ').slice(-900))); } }, sleep = ms => new Promise(r => setTimeout(r, ms));
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-app-')), state = path.join(D, 'state'), images = process.argv[2] ? path.resolve(process.argv[2]) : D + '/images', exe = path.join(state, 'programs', 'Offhand.exe'), V = D + '/version'; fs.mkdirSync(images, { recursive: true }); fs.mkdirSync(D + '/startup'); fs.mkdirSync(state);

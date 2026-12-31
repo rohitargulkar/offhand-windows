@@ -1,6 +1,7 @@
 // The window in a real terminal that nobody sees (console.cs), with a stand-in for Claude: does everything that you type arrive, also right after it has begun again for a new version?
 //   node windows/test/console-test.js        about 40 seconds. Your screen, keyboard and plan aren't used
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'); let ok = 0, bad = 0;
 const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + String(what).replace(/\x1b\[[\d;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g, '').replace(/[\r\n]+/g, ' / ').slice(-500))); } }, sleep = ms => new Promise(r => setTimeout(r, ms));
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-console-')), exe = path.join(D, 'console.exe'), made = spawnSync(path.join(process.env.WINDIR, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe'), ['/nologo', '/target:winexe', '/platform:x64', '/out:' + exe, path.join(__dirname, 'console.cs')], { encoding: 'utf8', windowsHide: true }); if (made.status) { console.log(made.stdout); process.exit(1); }

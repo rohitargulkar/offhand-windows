@@ -2,6 +2,7 @@
 // doesn't start, crashes that nobody would have noticed, clicks made by another program.   node windows/test/app-edge-test.js [ONLY]     ONLY: the parts with this in their name
 // Like app-test.js: the real Offhand.exe, never shown, or on a desktop that nobody sees, with stand-ins for Claude's program (this file, with --print) and the ears. About 2 minutes
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), W = path.join(__dirname, '..');
 
 if (process.argv.includes('--print')) { // ---- the stand-in: a list of calls, also ["nap",{"ms":..}] and ["say",{"file":..}], or plain words

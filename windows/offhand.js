@@ -7,7 +7,7 @@
 'use strict';
 const app = require.main === module ? require('./app.js').begin() : null;   // before anything else: in the app, there is no terminal to read from and to write to
 const fs = require('fs'), os = require('os'), path = require('path'), readline = require('readline'), { spawn, spawnSync } = require('child_process');
-const { Instant } = require('./instant.js'), { helper, button } = require('./compile.js'), pipe = require('./pipe.js'), { translate } = require('./words.js');
+const { Instant } = require('./instant.js'), { helper, button } = require('./compile.js'), pipe = require('./pipe.js'), { translate } = require('./words.js'), settings = require('./settings.js');
 const bubble = new (require('./bubble.js').Bubble)();                 // the hand on the screen. It only hears what happens here, see bubble.js
 
 const STATE = process.env.OFFHAND_STATE || path.join(os.homedir(), '.offhand'), RUN = path.join(STATE, 'run-' + process.pid), HERE = __dirname;
@@ -104,7 +104,7 @@ function tell(b, text, picture) {
 // The screen comes along with a task, so that Claude needn't ask for it first. Not if the task begins with opening something.
 const OPENS = /^((okay|ok|so|and|um|uh|please|can you|could you|now|hey),? )*((open|play|search|google|quit|close|turn|find me|start|launch) |go to (the )?[a-z.]+[.!]?$)/i;
 function firstLook(task) {
-  drop('first-look.jpg'); if (OPENS.test(task) || process.env.OFFHAND_DRY_RUN || process.env.OFFHAND_FIRST_LOOK === '0') return '';
+  drop('first-look.jpg'); if (OPENS.test(task) || process.env.OFFHAND_DRY_RUN || process.env.OFFHAND_FIRST_LOOK === '0' || settings.get(STATE, 'first_look') === 'off') return '';
   const l = ask({ do: 'look', pointer: false }); if (l.error) return ''; const p = ask({ do: 'picture', id: l.id, w: 1280, h: 800 }); if (p.error) return '';
   put('first-look.jpg', JSON.stringify(l.look)); return p.data;
 }
@@ -174,6 +174,18 @@ function listen(on) {
   e.stdin.on('error', () => {}); e.on('error', () => {}); e.on('exit', () => { if (ears === e) ears = null; if (!ears) { quits(); show(C.dim + '\u{1F507} The microphone is off. /mic switches it on.' + C.off); } });   // only now is it really off
   e.stdout.on('data', d => { rest += d; for (let i; (i = rest.indexOf('\n')) >= 0;) { const l = rest.slice(0, i); rest = rest.slice(i + 1); let v; try { v = JSON.parse(l); } catch (x) { continue; } if (ears === e) heard(v); } });
 }
+// What Claude is told. With "ask: more" also that it asks first: lib/prompt.md alone says that what somebody asks for is approved
+function instructions() { const text = f => fs.readFileSync(path.join(HERE, '..', 'lib', f), 'utf8').replace(/\r\n/g, '\n'); put('prompt.md', translate(text('prompt.md') + (settings.get(STATE, 'ask') === 'more' ? text('careful.md') : ''), 'prompt')); }
+// By hand, with the button, /mic, /settings or "stop listening": then it stays like that at the next start, too, see settings.js
+function byHand(on) { settings.set(STATE, 'mic', on ? 'on' : 'off'); listen(on); }
+const NO_EARS = 'The speech program isn\u2019t there yet. To get it, run in the folder of Offhand:  powershell -ExecutionPolicy Bypass -File windows\\install.ps1 -Voice';
+const canHear = () => !!ears || require('./ears.js').there() || !!process.env.OFFHAND_EARS_JS;
+// /settings, in the window and in the terminal. What is changed counts at once
+function chosen(line) {
+  const c = settings.command(line, STATE); if (!c) return false; if (c.name && !settings.set(STATE, c.name, c.value)) { show(C.yellow + '\u26A0\uFE0F  That couldn\u2019t be written down, so nothing has changed.' + C.off); return true; }
+  show(C.dim + c.text + C.off); if (c.name) bubble.note(c.text); if (c.name === 'mic') { if (c.value === 'on' && !canHear()) show(C.yellow + NO_EARS + C.off); else listen(c.value === 'on'); }
+  if (c.name === 'ask') { instructions(); if (warm && !now && !thinks) { kill(warm); warm = start(); } } return true;   // the one that waits already has been told the other thing
+}
 // ---- its own voice, see voice.js
 const voice = new (require('./voice.js').Voice)({ state: STATE, order, show: text => show(C.dim + text + C.off), hint: text => bubble.hint(text), note: text => bubble.note(text), heardElsewhere: () => !ears && other(), listening: () => !!ears, working: () => !!now, stop: why => { if (now) now.stop(why); }, meant: () => meant, get, put, has, drop });
 // ---- "tell me when ...": what goes on after a task, see watching.js
@@ -226,7 +238,7 @@ function setUp() {
   if (!claude && !process.env.OFFHAND_CLAUDE_JS) { console.error('Claude\'s program isn\'t here yet. In PowerShell:  winget install Anthropic.ClaudeCode   and then:  claude auth login'); process.exit(1); }
   fs.mkdirSync(RUN, { recursive: true });
   for (const d of fs.readdirSync(STATE)) { const m = /^run-(\d+)$/.exec(d); if (m && Number(m[1]) !== process.pid) { let there = true; try { process.kill(Number(m[1]), 0); } catch (e) { there = e.code === 'EPERM'; } if (!there) fs.rmSync(path.join(STATE, d), { recursive: true, force: true }); } }   // left over from a window that was closed
-  put('prompt.md', translate(fs.readFileSync(path.join(HERE, '..', 'lib', 'prompt.md'), 'utf8').replace(/\r\n/g, '\n'), 'prompt'));
+  instructions();
   const h = pipe.start(helper(STATE)); pipeName = h.name; ask = pipe.connect(pipeName); ask({ do: 'stop_file', path: file('STOP') });
   // Which window is this? By its title, because another one may be in front while this one opens.
   if (tty) { process.title = 'Offhand'; process.stdout.write('\x1b]0;Offhand\x07'); }
@@ -239,14 +251,14 @@ function setUp() {
 }
 async function main() {
   const words = process.argv.slice(2);
-  if (words[0] === '--help') { console.log('offhand                  type tasks, one after the other\noffhand "open Notepad"   one task\n\nWhile it works: hold Esc to stop, or type something to say it. /new starts a new conversation, /speak off: it only shows its answers, /watch: what it is waiting for, /quit ends.'); return; }
+  if (words[0] === '--help') { console.log('offhand                  type tasks, one after the other\noffhand "open Notepad"   one task\n\nWhile it works: hold Esc to stop, or type something to say it. /new starts a new conversation, /speak off: it only shows its answers, /watch: what it is waiting for, /settings: how it works for you, /quit ends.'); return; }
   setUp();
   // What you click or type on the screen takes the same way as what you type here. A click on Stop comes twice, as a file and as a message. If the file was quicker, the message comes after
   // the task, and it must not end what is waited for then: whoever sees the file has done it already.
-  const hand = typed => bubble.start(RUN, { build: () => button(STATE), listen, show: t => show(C.dim + t + C.off), stop: (why, file) => { if (now) return now.stop(why); voice.hush(); if (!file && Date.now() - stoppedAt > 1000) watching.stop(); }, answer: t => { if (now && now.question) { show(C.cyan + '\u203A ' + C.off + clean(t)); typed(t); } }, say: t => { show(C.cyan + '\u203A ' + C.off + clean(t)); typed(t); } });
+  const hand = typed => bubble.start(RUN, { build: () => button(STATE), listen: byHand, noEars: NO_EARS, show: t => show(C.dim + t + C.off), stop: (why, file) => { if (now) return now.stop(why); voice.hush(); if (!file && Date.now() - stoppedAt > 1000) watching.stop(); }, answer: t => { if (now && now.question) { show(C.cyan + '\u203A ' + C.off + clean(t)); typed(t); } }, say: t => { show(C.cyan + '\u203A ' + C.off + clean(t)); typed(t); } });
   if (words.length) { process.on('SIGINT', () => { if (now) now.stop('you pressed Ctrl+C'); }); hand(t => { if (now && now.question) { put('reply', t); now.answered = now.question; now.question = ''; } else if (now) now.say(t); }); const r = await run(words.join(' ')); process.exit(r.ok ? 0 : r.how === 'stopped' ? 130 : 1); }
   const before = fromBefore(); if (before) { session = before.session || ''; history = before.history || []; size = before.size || 0; }
-  interactive = true; warm = start(); const queue = []; let busy = false, talked = 0; const { there, STOP } = require('./ears.js'), { Meant } = require('./meant.js'); meant = new Meant(path.join(STATE, 'loudness')); voice.open();
+  interactive = true; warm = start(); const queue = []; let busy = false, talked = 0; const { STOP } = require('./ears.js'), { Meant } = require('./meant.js'); meant = new Meant(path.join(STATE, 'loudness')); voice.open();
   console.log(before ? C.dim + '\u2728 This is a new version of Offhand. Go on where you were.' + C.off : C.cyan + 'Offhand' + C.off + C.dim + ' for Windows. Tell me what to do. Hold Esc to stop, /quit to end.' + C.off);
   rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: C.cyan + '\u203A ' + C.off, terminal: !!tty }); rl.prompt();
   async function next() { if (busy || leaving) return; busy = true; while (queue.length) { if (isNew()) { forget(); return beginAgain(queue); } const job = queue.shift(), text = job.text || job; if (job.spoken) voice.said.add(text); order('working on'); voice.begins(text); watching.begins(job.order); const r = await run(text, job.note); order('working off'); watching.over(r); voice.finished(r); meant.over(NOT_ME.test(r.last || '') && !r.steps, Date.now()); warm = warm && !warm.gone && warm.session === session ? warm : start(); } busy = false; if (tty) { wipe(); console.log(''); } rl.prompt(); }
@@ -263,7 +275,7 @@ async function main() {
     if (now && /^careful/.test(now.question) && !/^(?:no|nope|no thanks?|don.t)[ .!]*$/i.test(e.text)) { noted(e, 'not taken: this question needs a click'); bubble.hint('Please click the answer for this one.'); show(C.dim + 'For this one, please click the answer or type it.' + C.off); return; }
     if (now && now.question) { if (meant.answers(e, t)) { show('\u{1F3A4} ' + clean(e.text)); put('reply', e.text); now.answered = now.question; now.question = ''; } else { bubble.hint('Was that you? Say it again, or click.'); show(C.dim + 'Was that you? Say it again, or type it.' + C.off); } return; }
     if (!meant.is(e, t, !!now)) { noted(e, 'left out'); if (meant.leftOut(e, t)) bubble.note('Was that for me? Say it again.'), show(C.dim + '\u201C' + short(e.text, 60) + '\u201D  Was that for me? Say it again.' + C.off); else showLive(''); return; }
-    noted(e, 'taken: ' + short(e.text, 200) + (e.raw ? '   heard as: ' + short(e.raw, 200) : '')); meant.taken(e, t, !!now); show('\u{1F3A4} ' + clean(e.text) + (e.raw ? C.dim + '   (heard as \u201C' + short(e.raw, 80) + '\u201D)' + C.off : '')); if (voice.takes(e.text) || watching.typed(e.text)) return; if (/^(?:(?:okay|ok|please)[ ,]+)*(?:stop listening|(?:turn|switch) (?:off )?(?:the |your )?(?:mic|microphone)(?: off)?|microphone off)[ .!]*$/i.test(e.text)) return listen(false);
+    noted(e, 'taken: ' + short(e.text, 200) + (e.raw ? '   heard as: ' + short(e.raw, 200) : '')); meant.taken(e, t, !!now); show('\u{1F3A4} ' + clean(e.text) + (e.raw ? C.dim + '   (heard as \u201C' + short(e.raw, 80) + '\u201D)' + C.off : '')); if (voice.takes(e.text) || watching.typed(e.text)) return; if (/^(?:(?:okay|ok|please)[ ,]+)*(?:stop listening|(?:turn|switch) (?:off )?(?:the |your )?(?:mic|microphone)(?: off)?|microphone off)[ .!]*$/i.test(e.text)) return byHand(false);
     if (/^hello\?$/i.test(e.text)) return bubble.note('I\u2019m listening. What can I do?'), show(C.cyan + '\u{1F4AC} ' + C.off + 'I\u2019m listening. What can I do?'); if (now) return now.say(e.text); let rest = e.text; if (!busy) { const r = doInstantly(e.text, true, e.named || e.bars >= meant.near()); if (r === true) { meant.over(false, Date.now()); return; } if (r) rest = r; } queue.push(rest); next();
   };
   const listening = heard, own = require('./voice.js').command; let ahead = '', soon = null;
@@ -289,15 +301,17 @@ async function main() {
   const typed = line => {
     line = line.trim(); if (!line) return now ? undefined : rl.prompt(); forget();
     if (now && now.question) { put('reply', line); now.answered = now.question; now.question = ''; return; }
-    if (/^\/(quit|exit)$/i.test(line)) return process.exit(0); if (voice.typed(line) || watching.typed(line)) return now ? undefined : rl.prompt();
+    if (/^\/(quit|exit)$/i.test(line)) return process.exit(0); if (voice.typed(line) || watching.typed(line) || chosen(line)) return now ? undefined : rl.prompt();
     if (now) { if (/^(stop|cancel|halt|never ?mind)[ .!]*$/i.test(line)) now.stop('you typed "' + line + '"'); else now.say(line); return; }
     if (/^\/new$/i.test(line)) { session = ''; size = 0; history = []; kill(warm); warm = start(); console.log(C.dim + 'A new conversation.' + C.off); return rl.prompt(); }
-    if (/^\/mic\b/i.test(line)) { if (!ears && !there() && !process.env.OFFHAND_EARS_JS) show(C.yellow + 'The speech program isn\'t there yet, see windows/README.md.' + C.off); else listen(/off$/i.test(line) ? false : /on$/i.test(line) ? true : !ears); return rl.prompt(); }
-    if (/^\//.test(line)) { console.log(C.dim + 'There are /new, /mic, /speak, /watch and /quit.' + C.off); return rl.prompt(); }
+    if (/^\/mic\b/i.test(line)) { if (!canHear()) show(C.yellow + NO_EARS + C.off); else byHand(/off$/i.test(line) ? false : /on$/i.test(line) ? true : !ears); return rl.prompt(); }
+    if (/^\//.test(line)) { console.log(C.dim + 'There are /new, /mic, /speak, /watch, /settings and /quit.' + C.off); return rl.prompt(); }
     let rest = line; if (!busy) { const r = doInstantly(line, false); if (r === true) return rl.prompt(); if (r) rest = r; } queue.push(rest); next();
   };
   if (app) app.keeps(() => ({ session, history: history.slice(-12), size, mic: micWanted, watching: watching.on || watching.bell ? { all: watching.all, waits: watching.waits, clicks: watching.clicks, bell: watching.bell && watching.bell.list } : undefined }));   // should this crash
-  rl.on('line', typed); hand(typed); if (before) watching.back(before.watching); if ((there() || process.env.OFFHAND_EARS_JS) && process.env.OFFHAND_LISTEN !== '0' && (!before || before.mic)) listen(true);
+  rl.on('line', typed); hand(typed); if (before) watching.back(before.watching);
+  // After a restart or a crash, the microphone is as it was. Otherwise the setting counts, and if that is off, it says once how to switch it on. Not to somebody who has switched it off: they know
+  if (canHear() && process.env.OFFHAND_LISTEN !== '0') { if (before ? before.mic : settings.get(STATE, 'mic') === 'on') listen(true); else if (!before && !settings.chosen(STATE, 'mic') && settings.once(STATE, 'mic')) show(C.dim + 'The microphone is off until you switch it on: ' + (app ? 'click Turn On below, or type /mic.' : 'type /mic.') + C.off); }
   if (before && (before.queue || []).length) { queue.push(...before.queue); next(); }                                      // what you had said while it was changing
   setInterval(() => { if (!busy && !now && !thinks && !leaving && !queue.length && !rl.line && !voice.sounds && Date.now() - talked > 8000 && !has('typing') && isNew()) beginAgain([]); }, Number(process.env.OFFHAND_LOOK_EVERY) || 3000).unref();   // never in the middle of a task, or of what you say or type
   rl.on('SIGINT', () => { if (now) now.stop('you pressed Ctrl+C'); else if (!voice.hush() && !(watching.on && watching.stop())) process.exit(0); });

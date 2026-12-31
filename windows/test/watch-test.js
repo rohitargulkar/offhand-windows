@@ -3,6 +3,7 @@
 // Four parts: the orders and the looking (keep-watch.js), what must never be pressed, this window's part (watching.js), and the questions to Windows itself, asked about a window that is
 // made for this and never shown (watched.cs). What happens in the real offhand.js is in launcher-test.js.
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process'), { load } = require('../server.js'), { translate } = require('../words.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + (typeof what === 'string' ? what : JSON.stringify(what)).replace(/\n/g, ' / ').slice(0, 600))); } };
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-watch-')).replace(/\\/g, '/'); process.on('exit', () => { try { fs.rmSync(D, { recursive: true, force: true }); } catch (e) {} });

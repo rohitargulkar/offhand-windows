@@ -1,5 +1,5 @@
 // For click-when-test.js: the watching part of helper.cs, with a picture in memory for a screen, and a pretend mouse. Nothing here touches the real ones.
-//   without arguments: checks. With PIPE PID: a pretend computer that is asked over a real pipe. On its screen is a game: a click makes it red, then it turns green, and the
+//   without arguments: checks. With PIPE PID: a pretend computer that is asked over a real pipe. On its screen is a field: a click makes it red, then it turns green, and the
 //   click on green is measured.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.IO; using System.IO.Pipes; using System.Linq; using System.Runtime.InteropServices; using System.Security.AccessControl; using System.Security.Principal; using System.Threading;
 using Dict = System.Collections.Generic.Dictionary<string, object>;
@@ -20,7 +20,7 @@ class Paper {                                          // a picture in memory. l
 
 static class Test {
   static int bad; static void Check(string name, bool good, object what) { Console.WriteLine((good ? "ok    " : "FAIL  ") + name + (good ? "" : "\n        " + what)); if (!good) bad++; }
-  const int RED = 0xCE2636, GREEN = 0x4BDB6A, BLUE = 0x2B87D1;   // about those of the reaction test on Human Benchmark
+  const int RED = 0xCE2636, GREEN = 0x4BDB6A, BLUE = 0x2B87D1;   // as on a real page that was measured
   static int Main(string[] a) { if (a.Length > 1) { Serve(a[0], int.Parse(a[1])); return 0; } Checks(); return bad > 0 ? 1 : 0; }
 
   static void Checks() {
@@ -91,7 +91,7 @@ static class Test {
     return new Dict { { "recent", how == "recent" }, { "chain", new[] { new Dict { { "role", role }, { "name", its } } } }, { "pid", front }, { "window", "Human Benchmark" }, { "words", how != "recent" && paying ? "Checkout | Total due $240" : "The sale begins soon" } };
   }
   static int Number(Dict q, int i) { return (int)double.Parse(((System.Collections.IEnumerable)q["args"]).Cast<object>().ElementAt(i).ToString(), System.Globalization.CultureInfo.InvariantCulture); }
-  // ---- a target game like the aim trainer: rings with the ground between them. After a hit, the next one is somewhere else at once
+  // ---- things that look alike, in different places: rings with the ground between them. After a click, the next one is somewhere else at once
   static string mode = ""; static readonly List<Rectangle> boxes = new List<Rectangle>(); static readonly List<bool> ticked = new List<bool>(); static int deletes = -1, other = -1, radius = 50, left, missed; static Point goal; static bool stuck, decoys, hover; static int last = -1; static Random chance = new Random(7);
   static void Rings(Point c, int r, int light) { for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { double d = Math.Sqrt(i * i + j * j) / r; if (d <= 1 && (int)(d * 5) % 2 == 0) screen.Dot(c.X + i, c.Y + j, light); } }
   static void Next() {

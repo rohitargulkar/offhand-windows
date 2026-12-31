@@ -1,4 +1,4 @@
-// The hand on the screen, and the bubble beside it. The look: docs/interface.md, and lib/button.swift on the Mac.
+// The hand on the screen, and the bubble beside it. The look: "How it looks" in docs/windows-how-it-works.md, and lib/button.swift on the Mac.
 //   offhand-button.exe RUN_FOLDER PID             the button of one Offhand window. It ends when its input closes, or when the process PID is gone
 //   offhand-button.exe RUN_FOLDER PID --unseen    the same, for tests: its window is made and never shown, and never takes the keyboard
 //   offhand-button.exe --draw BOARD.png [dark] [contrast]     draws states into files. There is no window at all
@@ -80,8 +80,13 @@ static class Native {
 // such a picture. So while somebody is connected, they are in it, with a sign on each (SIGN) by which helper.cs leaves them out of the AI's pictures. And a click from there is made up by a program
 // (Sunshine), as every click from afar. In remote mode those count, too, but never the ones of the AI's tools: helper.cs marks each of them (OURS).
 // It goes on and off by itself with the connection. The menu can say otherwise, until the next time that a connection begins or ends.
+// With the setting "remote: off" (settings.js), it only comes on through the menu. Then that also counts for a connection that begins later, and it goes off when that ends.
 static class Remote {
   public const string SIGN = "OffhandRemote"; public const long OURS = 0x0FF4A2D1; public static bool On, Streaming; public static bool? Own; public static Func<bool> Look = Streams; public static Action Changed = delegate { };
+  // The files with the settings. This program is there before Node, so it looks itself, and only for this one word. The one in the state folder is what you have chosen
+  public static string State = "", Defaults = Environment.GetEnvironmentVariable("OFFHAND_DEFAULTS") ?? "";
+  static string Set(string file) { try { return System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file), "\"remote\"\\s*:\\s*\"(\\w+)\"").Groups[1].Value; } catch (Exception) { return ""; } }
+  static bool Auto() { string s = State == "" ? "" : Set(System.IO.Path.Combine(State, "settings.json")); if (s == "" && Defaults != "") s = Set(Defaults); return s == "auto"; }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SetProp(IntPtr h, string n, IntPtr v);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr RemoveProp(IntPtr h, string n);
   [DllImport("iphlpapi.dll")] static extern int GetExtendedUdpTable(IntPtr to, ref int size, bool sorted, int family, int kind, int zero);
@@ -100,7 +105,7 @@ static class Remote {
     try { var udp = new HashSet<KeyValuePair<int, int>>(Ports(false)); if (udp.Count == 0) return false; Func<int, int, bool> has = delegate(int pid, int port) { return udp.Contains(new KeyValuePair<int, int>(pid, port)); };
       return Ports(true).Any(t => has(t.Key, t.Value + 9) && has(t.Key, t.Value + 10) && has(t.Key, t.Value + 11)); } catch (Exception) { return false; }
   }
-  public static void Check() { bool s = Look(); if (s != Streaming) { Streaming = s; Own = null; } bool on = Own ?? Streaming; if (on == On) return; On = on; Changed(); }
+  public static void Check() { bool s = Look(), auto = s && Auto(); if (s != Streaming) { Streaming = s; if (!s || auto) Own = null; } bool on = Own ?? auto; if (on == On) return; On = on; Changed(); }
   public static bool Show(IntPtr h) {                  // the sign comes first and goes last, so that the AI doesn't see it in between, either
     if (On) { SetProp(h, SIGN, new IntPtr(1)); return Native.SetWindowDisplayAffinity(h, 0); } bool done = Native.SetWindowDisplayAffinity(h, 0x11); if (done) RemoveProp(h, SIGN); return done;
   }
@@ -307,7 +312,7 @@ class Keeper {
 
   // state: for the app, which is there before the program behind it, and stays when that begins again. place: another one is at that very place, and goes in a moment
   public Keeper(string run, bool unseen, string state = null, string place = null) {
-    this.state = state ?? System.IO.Path.GetDirectoryName(run.TrimEnd('\\', '/')); this.unseen = unseen; Theme(); LoadPlace(); Paint();
+    this.state = state ?? System.IO.Path.GetDirectoryName(run.TrimEnd('\\', '/')); this.unseen = unseen; Remote.State = this.state; Theme(); LoadPlace(); Paint();
     var p = new HwndSourceParameters("Offhand button") { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = NOACTIVATE | 0x80 | 0x8, UsesPerPixelOpacity = true, PositionX = -5000, PositionY = -5000, Width = (int)Scene.W, Height = (int)Scene.H, RestoreFocusMode = RestoreFocusMode.None, AcquireHwndFocusInMenuMode = false };
     source = new HwndSource(p); h = source.Handle; source.AddHook(Hook); source.CompositionTarget.RenderMode = RenderMode.SoftwareOnly; source.RootVisual = scene.Root;   // so small a picture needs no graphics card
     // The AI must neither see it nor click it: it isn't in any picture of the screen. Better no button than one that is.
@@ -425,6 +430,7 @@ class Keeper {
         if (moved) { IntPtr m = Named(device); double s = Scale(m); var a = Room(m, s); gapX = (a.R - anchor.X) / s; gapY = (a.B - anchor.Y) / s; KeepPlace(); } else if (act != "" && !Injected(-1) && scene.Act(Spot(lp)) == act) Do(act); break;
       }
       case 0x204: handled = true; break;
+      case 0x10: handled = true; Close(true); break;                               // Alt+F4 (or Alt+Q) in the field closes the field. It took the whole hand away, and nothing brought it back (31 December 2026)
       case 0x205: handled = true; if (Menu != null && !Injected(-1) && scene.Solid(Spot(lp))) { var at = OnScreen(lp); Soon(delegate { Menu(at); }); } break;
       case 0x215: if (from != null && lp != h) { from = null; down = null; } break;
       case 0x11: case 0x16: if (Session != null) Session(msg, wp != IntPtr.Zero); break;                    // Windows signs you out, see app.cs
@@ -472,7 +478,7 @@ class Keeper {
     Func<Point, IntPtr> spot = delegate(Point q) { return new IntPtr((int)Math.Round(q.Y * s) << 16 | (int)Math.Round(q.X * s) & 0xFFFF); };
     if (what == "click" || what == "down" || what == "up") { var p = d.ContainsKey("x") ? new Point(Convert.ToDouble(d["x"]), Convert.ToDouble(d["y"])) : scene.Find(d["on"].ToString()); if (p == null) { Out(new Dict { { "test", "nothing" } }); return; } if (what != "up") Native.SendMessage(h, 0x201, new IntPtr(1), spot(p.Value)); if (what != "down") Native.SendMessage(h, 0x202, IntPtr.Zero, spot(p.Value)); }
     else if (what == "drag") { var p = scene.Find("hand").Value; Native.SendMessage(h, 0x201, new IntPtr(1), spot(p)); for (int i = 0; i < 4; i++) { Native.SendMessage(h, 0x200, new IntPtr(1), spot(new Point(p.X + Convert.ToDouble(d["x"]) / 4, p.Y + Convert.ToDouble(d["y"]) / 4))); } Native.SendMessage(h, 0x202, IntPtr.Zero, spot(p)); }
-    else if (what == "write") scene.Box.Text = d["text"].ToString(); else if (what == "enter") Submit(); else if (what == "esc") Close(true); else if (what == "menu" && Menu != null) { var p = scene.Find("hand").Value; Native.SendMessage(h, 0x205, IntPtr.Zero, spot(p)); }
+    else if (what == "write") scene.Box.Text = d["text"].ToString(); else if (what == "enter") Submit(); else if (what == "esc") Close(true); else if (what == "altf4") Native.SendMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); else if (what == "menu" && Menu != null) { var p = scene.Find("hand").Value; Native.SendMessage(h, 0x205, IntPtr.Zero, spot(p)); }
     else if (what == "streams") { Out(new Dict { { "test", "streams" }, { "real", Remote.Streams() } }); return; } else if (what == "remote") { bool on = (bool)d["on"]; Remote.Look = delegate { return on; }; Remote.Check(); }
     else if (what == "scale") { var r = new Native.RECT { L = 100, T = 100, R = 100 + (int)Scene.W, B = 100 + (int)Scene.H }; int n = Convert.ToInt32(d["to"]); Native.SendMessage(h, 0x2E0, new IntPtr(n << 16 | n), ref r); }
     else if (what == "facts") { uint a; Native.RECT r; Native.GetWindowDisplayAffinity(h, out a); Native.GetWindowRect(h, out r); var f = Named(device); var free = Free(f, Scale(f)); var all = Info(f);

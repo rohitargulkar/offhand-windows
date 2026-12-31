@@ -1,5 +1,6 @@
 // The ears with sentences that Windows' own voice says into files. The microphone and the speakers stay off.   node windows/test/ears-test.js
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'); let ok = 0, bad = 0;
 if (process.env.MIC_FILE) { // ---- the stand-in for the microphone program: muted at first, then a file, in pieces that cut a sample in half, and silence until its input closes
   const b = Buffer.concat([fs.readFileSync(process.env.MIC_FILE).subarray(44), Buffer.alloc(32000 * 4)]), late = Number(process.env.MIC_LATE) || 0; let i = 0, on = !late; process.stderr.write('mute on\n'); setTimeout(() => { process.stderr.write('mute off\n'); on = true; }, late || 700); process.stdin.on('end', () => process.exit(0)).resume(); setInterval(() => { if (!on) process.stdout.write(Buffer.alloc(1600)); else if (i < b.length) process.stdout.write(b.subarray(i, i += 1601)); }, 5); return;

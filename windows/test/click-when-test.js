@@ -1,6 +1,7 @@
 // The instant click, without a screen: a picture in memory and a pretend mouse (click-when.cs), but the real loop, the real pipe and the real checks before each click.
 //   node windows/test/click-when-test.js      about 25 seconds. Nothing is looked at, moved or clicked
 'use strict';
+require('./values.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), pipe = require('../pipe.js'), { helper } = require('../compile.js'), { load } = require('../server.js');
 let ok = 0, bad = 0; const check = (name, good, what) => { if (good) { ok++; console.log('ok    ' + name); } else { bad++; console.log('FAIL  ' + name + (what === undefined ? '' : '\n        ' + String(what).replace(/\n/g, ' / ').slice(0, 400))); } };
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'offhand-click-')).replace(/\\/g, '/'), exe = helper(process.env.OFFHAND_STATE, path.join(__dirname, 'click-when.cs'));
@@ -49,7 +50,7 @@ r = play({ begin: 'red', green: 900 }, { target: 'Buy now' }); check('never for 
 
 // ---- click_targets: the AI shows one, and the rest is found here
 function aim(game, args, at) {
-  const run = D + '/aim-' + (++n); fs.mkdirSync(run); fs.writeFileSync(run + '/asked', 'play the target game\n'); if (game.what === 'stop' || game.what === 'said') game = Object.assign({}, game, { file: run + (game.what === 'stop' ? '/STOP' : '/asked'), what: 'file' });
+  const run = D + '/aim-' + (++n); fs.mkdirSync(run); fs.writeFileSync(run + '/asked', 'click them all\n'); if (game.what === 'stop' || game.what === 'said') game = Object.assign({}, game, { file: run + (game.what === 'stop' ? '/STOP' : '/asked'), what: 'file' });
   const inside = load(ask, { HOME: D, OFFHAND_ELEMENTS: 'windows', OFFHAND_STOP_FILE: run + '/STOP', OFFHAND_LOG: run + '/log', OFFHAND_ASKED_FILE: run + '/asked', OFFHAND_STATE: D, OFFHAND_NO_VOICE: '1' }, 'SETTLE.click = { usual: 0.02, least: 0, most: 0.05 }; CFG.words = false; sentAt = 1;');
   ask(Object.assign({ do: 'game' }, game)); const g = ask({ do: 'did' }).goal, p = at || (game.mode === 'boxes' ? [451, 341] : g), t = Date.now(), q = inside.callTool({ name: 'click_targets', arguments: Object.assign({ x: p[0] / 1.5, y: p[1] / 1.5, target: 'aim target', times: 30, area: { x: 267, y: 200, width: 667, height: 400 } }, args) }), ms = Date.now() - t, d = ask({ do: 'did' });
   return Object.assign(d, { said: (q.isError ? 'ERROR ' : '') + q.content[0].text, ms, log: fs.readFileSync(run + '/log', 'utf8') });
@@ -66,7 +67,7 @@ r = aim({ mode: 'boxes', stuck: true, hover: true }, { times: 20, target: 'box i
 r = aim({ mode: 'boxes', bad: 0 }, { times: 20, target: 'box in the list' }); check('if the first one does, nothing is clicked at all', !r.did.length && /hard to undo/.test(r.said), r.said); r = aim({ mode: 'aim' }, {}, [900, 310]); check('where nothing is, nothing is clicked', !r.did.length && /^ERROR Nothing was clicked: nothing stands out/.test(r.said), r.said); r = aim({ mode: 'aim' }, { target: 'Buy now' }); check('never for buying', !r.did.length && /hard to undo/.test(r.said), r.said);
 r = aim({ mode: 'aim' }, { area: { x: 800, y: 500, width: 100, height: 80 } }); check('it has to be inside of the area', !r.did.length && /inside of the area/.test(r.said), r.said);
 for (const [what, words, name] of [['stop', /EMERGENCY STOP/, 'the stop file (Esc, Ctrl+C, "stop")'], ['corner', /EMERGENCY STOP \(mouse moved to the top-left corner\)/, 'the mouse in the corner'], ['mouse', /user is using the computer/, 'your mouse'], ['held', /user is using the computer/, 'a key that you hold down'], ['said', /user has just said something/, 'what you say meanwhile'], ['front', /another app is in front/, 'another app'], ['name', /hard to undo/, 'something that deletes']]) {
-  r = aim({ mode: 'aim', left: 999, what, after: 900 }, { times: 100 }); check('in the middle of the game, ' + name + ' ends it, ' + (r.ms - 900) + ' ms later', words.test(r.said) && r.did.length > 2 && r.did.length < 40 && r.ms - 900 < 500, r.said + ' ' + r.did.length + ' ' + r.ms);
+  r = aim({ mode: 'aim', left: 999, what, after: 900 }, { times: 100 }); check('in the middle of it, ' + name + ' ends it, ' + (r.ms - 900) + ' ms later', words.test(r.said) && r.did.length > 2 && r.did.length < 40 && r.ms - 900 < 500, r.said + ' ' + r.did.length + ' ' + r.ms);
 }
 // your mouse at any moment, also at those few milliseconds when it is about to move the pointer itself
 { const late = []; for (let i = 0; i < 24; i++) { r = aim({ mode: 'aim', left: 999, what: 'mouse', after: 300 + i * 3 }, { times: 100 }); late.push(/user is using the computer/.test(r.said) ? r.ms - 300 - i * 3 : 9999); } check('your mouse ends it whenever it comes: 24 times, at most ' + Math.max(...late) + ' ms later', Math.max(...late) < 500, late); }
