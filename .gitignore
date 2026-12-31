@@ -1,0 +1,36 @@
+# Secrets: never commit
+.env
+.env.*
+*.key
+*.pem
+*.p12
+credentials*
+*token*
+*secret*
+
+# Runtime state and logs (Offhand keeps these in ~/.offhand; never copy them here)
+.offhand/
+run.*/
+*.log
+listener
+
+# Screenshots, recordings, audio
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.gif
+*.mov
+*.mp4
+*.m4a
+*.wav
+*.caf
+*.aiff
+screenshots/
+recordings/
+
+# Dependencies and editor/OS junk
+node_modules/
+.DS_Store
+.vscode/
+.idea/
